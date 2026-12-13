@@ -23,24 +23,38 @@ let data=sample,kind='deposit',values,shortlist=[];
 function init(next){
   data=next;shortlist=[];kind='deposit';
   values={deposit:10,price:10,release:data.units.find(u=>!u.available)?.id};
-  $('#source').textContent=data.project+'  /  '+(data===sample?'Sample':'Imported');
+  $('#source').textContent=data.project+' · '+(data===sample?'Sample':'Imported');
   $('#total').textContent=data.buyers.length+' buyer records · '+data.buyers.filter(b=>!b.consent).length+' excluded from outreach';
   const groups=Object.keys(reasons).map(k=>[k,data.buyers.filter(b=>b.reason===k)]).sort((a,b)=>b[1].length-a[1].length);
   $('#bars').replaceChildren(...groups.map(([k,rows])=>{
-    const bar=button('',()=>show(el('small','Conversation evidence'),el('h2',reasons[k]),...rows.flatMap(b=>[el('h3',b.name+' · '+b.channel),el('blockquote',b.quote)])),'bar');
+    const bar=button('',()=>{
+      const test=button({deposit:'Test a payment plan',price:'Test a price cut',release:'Check a returned unit'}[k],()=>{
+        dialog.close();
+        kind=k;
+        render();
+        $('#matches').scrollIntoView({block:'start'});
+        $('#scenario').focus({preventScroll:true});
+      },'primary');
+      show(el('small','Buyer conversations'),el('h2',reasons[k]),test,
+        ...rows.flatMap(b=>[el('h3',b.name+' · '+b.channel),el('blockquote',b.quote)]));
+    },'bar');
+    bar.disabled=!rows.length;
+    bar.dataset.reason=k;
     const meter=el('i');meter.style.setProperty('--share',100*rows.length/data.buyers.length+'%');
-    bar.append(el('span',reasons[k]+' ↗'),el('b',rows.length),meter);
+    bar.append(el('span',reasons[k]),el('b',rows.length),meter);
     return bar;
   }));
 
-  updateQueue();render();examplesForProject();
+  updateQueue();render();
 }
 function updateQueue(){$('#queue').textContent='Shortlist · '+shortlist.length;}
 function render(){
-  for(const tab of document.querySelectorAll('[data-kind]')){
-    tab.setAttribute('aria-pressed',tab.dataset.kind===kind);
-    tab.onclick=()=>{kind=tab.dataset.kind;render();};
+  for(const tab of document.querySelectorAll('[data-example],[data-kind]')){
+    const key=tab.dataset.example||tab.dataset.kind;
+    tab.setAttribute('aria-pressed',key===kind);
+    tab.onclick=()=>{kind=key;render();};
   }
+  for(const bar of document.querySelectorAll('.bar'))bar.classList.toggle('current',bar.dataset.reason===kind);
   const box=$('#control'),label=el('label'),output=el('b');
   const input=el(kind==='release'?'select':'input');
   if(kind==='release'){
@@ -58,8 +72,9 @@ function render(){
     output.textContent=value+'%';
     if(kind!=='release')input.setAttribute('aria-valuetext',value+'%');
     const rows=matches(data,kind,value);
+    showMatch(rows,kind,value);
     const insight=$('#insight');
-    insight.replaceChildren(el('b','What changes demand?'));
+    insight.replaceChildren(el('b','Compare options'));
     const alternatives=kind==='release'?data.units.filter(u=>!u.available&&u.id!==value).map(u=>u.id):
       kind==='deposit'?Array.from({length:value-1},(_,i)=>value-i-1):Array.from({length:30-value},(_,i)=>value+i+1);
     let suggestion;
@@ -67,11 +82,11 @@ function render(){
       const count=matches(data,kind,candidate).length;
       if(count>rows.length){
         const terms=kind==='deposit'?candidate+'% down':kind==='price'?candidate+'% off':'unit '+candidate;
-        suggestion=button('Try '+terms+' for '+count+' matches →',()=>{values[kind]=candidate;render();});
+        suggestion=button('Try '+terms+' for '+count+(count===1?' match':' matches'),()=>{values[kind]=candidate;render();$('#matches').scrollIntoView({block:'nearest'});});
         break;
       }
     }
-    insight.append(el('p',suggestion?'The current scenario reaches '+rows.length+' eligible buyers.':'No other tested '+(kind==='release'?'unit':'setting here')+' reaches more eligible buyers.'));
+    insight.append(el('p',suggestion?'This change matches '+rows.length+(rows.length===1?' buyer.':' buyers.'):'No other tested '+(kind==='release'?'unit':'setting')+' matches more buyers.'));
     if(suggestion)insight.append(suggestion);
     $('#count').textContent=rows.length+(rows.length===1?' buyer matches':' buyers match');
     $('#results').replaceChildren(...rows.map(row=>{
@@ -80,7 +95,7 @@ function render(){
       const info=el('div');
       info.append(el('b',b.name),el('p',b.channel+' · '+b.date));
       const detail=el('div');detail.append(el('b','Unit '+u.id),el('p',money(u.price)));
-      item.append(el('span',b.name.split(/\s+/).slice(0,2).map(w=>w[0]).join(''),'avatar'),info,detail,el('span','→'));
+      item.append(el('span',b.name.split(/\s+/).slice(0,2).map(w=>w[0]).join(''),'avatar'),info,detail);
       return item;
     }));
     if(!rows.length)$('#results').append(el('p','No new fit. Try a different change or check the buyer requirements.'));
@@ -89,7 +104,7 @@ function render(){
 }
 function review(row,k,v){
   const {buyer:b,unit:u,old}=row;
-  const change=k==='deposit'?old.deposit+'% → '+u.deposit+'% down':k==='price'?money(old.price)+' → '+money(u.price):'Reserved → available';
+  const change=k==='deposit'?old.deposit+'% to '+u.deposit+'% down':k==='price'?money(old.price)+' to '+money(u.price):'Reserved to available';
   const text=el('textarea');text.setAttribute('aria-label','Proposed message');
   text.oninput=()=>text.setCustomValidity('');
   const existing=shortlist.find(s=>s.row.buyer.id===b.id);
@@ -106,23 +121,23 @@ function review(row,k,v){
   show(el('small',b.channel+' · '+b.date),el('h2',b.name),el('blockquote','“'+b.quote+'”'),
     el('p',b.beds+' BR · '+b.view+' view · Up to '+money(b.budget)+' · Max '+b.maxDeposit+'% down'),
     el('h3','Unit '+u.id+' · '+change),el('p',u.beds+' BR · '+u.view+' view · '+money(u.price)+' · '+u.deposit+'% down'),
-    el('h3','Layla’s draft · '+b.channel),text,el('p','Simulation only. Verify the offer, availability and permission before contact.'),save);
+    el('h3','Follow-up draft · '+b.channel),text,el('p','Simulation only. Verify the offer, availability and permission before contact.'),save);
 }
 $('#queue').onclick=()=>{
   show(el('small','Planning only'),el('h2','Shortlist'),el('p','One draft per buyer. Each keeps its own proposed terms. Export before reloading.'));
   for(const s of shortlist){
     const line=el('div',null,'entry');
-    line.append(button(s.row.buyer.name+' · '+reasons[s.k]+' ↗',()=>review(s.row,s.k,s.v)),button('Remove',()=>{shortlist=shortlist.filter(i=>i!==s);updateQueue();$('#queue').click();}));
+    line.append(button(s.row.buyer.name+' · '+reasons[s.k],()=>review(s.row,s.k,s.v)),button('Remove',()=>{shortlist=shortlist.filter(i=>i!==s);updateQueue();$('#queue').click();}));
     panel.append(line);
   }
-  if(shortlist.length)panel.append(button('Export drafts ↓',()=>{
+  if(shortlist.length)panel.append(button('Export drafts',()=>{
     const plans=shortlist.map(({row,k,v,message})=>({simulation:true,project:data.project,buyerId:row.buyer.id,name:row.buyer.name,channel:row.buyer.channel,change:k,value:v,unit:row.unit,message}));
     const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(plans,null,2)],{type:'application/json'}));a.download='recall-drafts.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   },'primary'));
   else panel.append(el('p','Review a match to add your first draft.'));
 };
 $('#data').onclick=()=>{
-  const template=el('a','Download sample JSON ↓');template.href='sample.json';template.download='recall-sample.json';
+  const template=el('a','Download sample JSON');template.href='sample.json';template.download='recall-sample.json';
   const file=el('input'),error=el('p');file.type='file';file.accept='.json';file.setAttribute('aria-label','Load project JSON');error.role='alert';
   file.onchange=async()=>{
     const f=file.files[0];if(!f)return;
@@ -133,42 +148,32 @@ $('#data').onclick=()=>{
   };
   show(el('small','Project data'),el('h2',data.project),el('p','Use a single project with structured buyer preferences, consent, quotes and inventory. Importing replaces this session and clears the shortlist. Data stays in this tab.'),template,file,error,button('Reset to sample',()=>{init(sample);dialog.close();}));
 };
-// Keep the example and the simulator on the same matching rules.
-let examples=[],index=0;
-function examplesForProject(){
-  examples=[];
-  for(const [k,v] of [['deposit',10],['price',10],...data.units.filter(u=>!u.available).map(u=>['release',u.id])]){
-    const row=matches(data,k,v)[0];
-    if(row)examples.push({row,k,v});
-  }
-  $('.stage').hidden=$('.switcher').hidden=!examples.length;
-  $('.action a').onclick=null;
-  if(examples.length)showExample(0);
-}
-function showExample(i){
-  index=(i+examples.length)%examples.length;
-  const {row,k,v}=examples[index],{buyer:b,unit:u,old}=row;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function showMatch(rows,k,v){
+  const row=rows[0];
+  $('.action a').textContent=rows.length?'Review '+rows.length+(rows.length===1?' match':' matches'):'Adjust terms';
+  $('.device').hidden=$('.property').hidden=!row;
+  $('#noMatch').hidden=!!row;
+  if(!row)return;
+  const {buyer:b,unit:u,old}=row;
   $('#person').textContent=b.name;
   $('#when').textContent=b.channel+' · '+b.date;
   $('#via').src='/dubai/'+(b.channel==='Call'?'phone':'whatsapp')+'.svg';
   $('#quote').textContent=b.quote;
+  $('#condition').textContent=k==='deposit'?'Up to '+b.maxDeposit+'% down':k==='price'?'Up to '+money(b.budget):b.beds+' BR · '+b.view+' view';
   $('#project').textContent=data.project;
   $('#scene').src='/dubai/'+({deposit:'home',release:'coast',price:'dubai'})[k]+'.jpg';
-  $('#unit').textContent='Unit '+u.id+' · '+u.beds+' BR · '+u.view+' view';
-  $('#terms').textContent=money(u.price)+' · '+u.deposit+'% down';
-  $('#change').textContent=k==='deposit'?old.deposit+'% → '+v+'% down':k==='price'?v+'% price cut':'Unit '+u.id+' is back';
+  $('#unit').textContent='Unit '+u.id+' · '+u.beds+' BR';
+  $('#terms').textContent=money(u.price);
+  $('#change').textContent=k==='deposit'?'Down payment from '+old.deposit+'% to '+v+'%':k==='price'?v+'% price cut':'Unit '+u.id+' is back on sale';
   $('#previewBuyer').onclick=()=>review(row,k,v);
-  $('.action a').onclick=()=>{kind=k;values[k]=v;render();};
-  $('#previewBuyer').setAttribute('aria-label','Review '+b.name+' · '+$('#change').textContent);
-  $('#slide').textContent=reasons[k]+'  ·  '+(index+1)+' / '+examples.length;
-  $('#prev').disabled=$('#next').disabled=examples.length<2;
-  if(!reduced.matches)for(const node of [$('#quote'),$('.property'),$('#previewBuyer')])node.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:420,easing:'ease-out'});
-}
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-$('#prev').onclick=()=>showExample(index-1);
-$('#next').onclick=()=>showExample(index+1);
-for(let i=0;i<42;i++){
-  const n=el('span');n.style.height=4+Math.abs(Math.sin(i/3)*Math.cos(i*2))*22+'px';$('.wave').append(n);
+  $('#previewBuyer').setAttribute('aria-label','Review '+b.name);
+  if(!reduced.matches&&$('.stage').getBoundingClientRect().bottom>0){
+    for(const node of [$('#quote'),$('.property')]){
+      node.getAnimations().forEach(a=>a.cancel());
+      node.animate([{opacity:.25,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:260,easing:'ease-out'});
+    }
+  }
 }
 for(const link of document.querySelectorAll('footer a[href^="https:"]')){
   link.target='_blank';
@@ -217,7 +222,7 @@ let pending=false;
 function paint(){
   pending=false;
   $('#progress').style.transform='scaleX('+scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+')';
-  if(!reduced.matches)$('.stage').style.setProperty('--shift',Math.min(22,scrollY*.04)+'px');
+  if(!reduced.matches)$('.stage').style.setProperty('--shift',Math.min(10,scrollY*.025)+'px');
 }
 addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(paint);}},{passive:true});
 paint();

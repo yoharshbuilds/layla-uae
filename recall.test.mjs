@@ -29,15 +29,14 @@ test('Recall scenario, evidence, shortlist, export and project import on mobile 
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(3500);
   await p.goto('http://127.0.0.1:'+server.address().port+'/');
   await p.waitForSelector('.row');assert.equal(await p.locator('.row').count(),3);
-  await p.locator('#next').press('Enter');
+  await p.click('[data-example=price]');
   assert.match(await p.innerText('#change'),/10% price cut/);
   await p.click('#previewBuyer');
   assert.match(await p.inputValue('textarea'),/Priya/);
   await p.keyboard.press('Escape');
-  await p.locator('#next').press('Enter');
+  await p.click('[data-example=release]');
   assert.match(await p.innerText('#change'),/3204/);
-  await p.click('#prev');
-  await p.click('#prev');
+  await p.click('[data-example=deposit]');
   assert.match(await p.innerText('#person'),/Ahmed/);
   await p.click('.action a');
   await p.locator('.bar').first().click();assert.match(await p.innerText('#panel'),/Twenty is too much/);
@@ -56,6 +55,9 @@ test('Recall scenario, evidence, shortlist, export and project import on mobile 
   await p.setViewportSize({width:375,height:800});
   await p.click('[data-kind=release]');await p.selectOption('#scenario','2701');
   assert.match(await p.innerText('#results'),/Mia Fernandes/);
+  assert.equal(await p.innerText('#person'),'Mia Fernandes');
+  assert.match(await p.innerText('.action a'),/1 match$/);
+  assert.match(await p.innerText('#change'),/2701/);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.emulateMedia({reducedMotion:'reduce'});
   await p.locator('summary').first().click();
@@ -79,17 +81,25 @@ test('Recall responsive layout, navigation, evidence, suggestions and draft mana
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
   await p.route('https://**/*',r=>r.abort());
   await p.goto('http://127.0.0.1:'+server.address().port+'/recall/');
-  for(const width of [320,375,430,768,1024,1440]){
+  for(const width of [320,375,430,501,768,861,1024,1440]){
     await p.setViewportSize({width,height:700});
     await p.evaluate(()=>document.fonts.ready);
-    for(let i=0;i<4;i++){
+    for(const kind of ['price','release','deposit']){
+      await p.locator('[data-example='+kind+']').press('Enter');
+      assert.equal(await p.getAttribute('[data-kind='+kind+']','aria-pressed'),'true');
       const fits=await p.evaluate(()=>{
         const box=s=>document.querySelector(s).getBoundingClientRect();
         return document.documentElement.scrollWidth<=innerWidth&&box('#queue').bottom<=box('header').bottom&&
-          box('#quote').bottom<=box('.wave').top&&box('.offer').bottom<=box('#previewBuyer').top;
+          Math.abs(box('.device').width/box('.device').height-9/19.5)<0.001&&
+          box('#quote').bottom<=box('.preference').top&&box('.offer').bottom<=box('#previewBuyer').top&&
+          box('.device').right<box('.property').left&&
+          ['#quote','#person','#condition','#change','#terms','.choices'].every(s=>{
+            const el=document.querySelector(s);
+            return el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1;
+          });
       });
-      assert.ok(fits,'Layout at '+width+' example '+i);
-      await p.locator('#next').press('Enter');
+      assert.ok(fits,'Layout at '+width+' example '+kind);
+
     }
   }
   await p.click('.jump');
@@ -98,6 +108,11 @@ test('Recall responsive layout, navigation, evidence, suggestions and draft mana
     assert.ok(await p.locator('blockquote').count());
     await p.click('dialog form button');
   }
+  await p.click('[data-reason=price]');
+  await p.click('#panel .primary');
+  assert.equal(await p.innerText('#person'),'Priya Rao');
+  assert.equal(await p.locator('.row').count(),2);
+  await p.click('[data-kind=deposit]');
   await p.click('#insight button');
   assert.equal(await p.locator('.row').count(),4);
   for(const k of ['deposit','price','release']){
@@ -137,8 +152,6 @@ test('Recall responsive layout, navigation, evidence, suggestions and draft mana
   const [file]=await Promise.all([p.waitForEvent('download'),p.click('#panel a')]);
   assert.equal(file.suggestedFilename(),'recall-sample.json');
   await p.click('#panel button');assert.equal(await p.locator('dialog[open]').count(),0);
-  await p.click('a[href="/dubai/"]');
-  assert.match(p.url(),/\/dubai\/$/);
-  await p.click('.wordmark');assert.match(p.url(),/\/recall\/$/);
+  assert.equal(await p.locator('a[href="/dubai/"]').count(),0);
   assert.deepEqual(errors,[]);
 });

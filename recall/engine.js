@@ -15,17 +15,21 @@ function fits(b,u){
 }
 export function matches(data,kind,value){
   // Count each buyer once. A buyer already served by current stock isn't recovered.
-  return data.buyers.flatMap(b=>{
-    if(!b.consent||b.reason!==kind||data.units.some(u=>fits(b,u)))return [];
-    const options=data.units.map(u=>{
-      if(kind==='release')return {...u,available:!u.available&&u.id===value};
-      if(kind==='price')return {...u,price:Math.round(u.price*(100-value)/100)};
-      return {...u,deposit:value};
-    }).filter(u=>fits(b,u)).sort((a,b)=>a.price-b.price);
-    if(!options.length)return [];
-    const unit=options[0],old=data.units.find(u=>u.id===unit.id);
-    return [{buyer:b,unit,old}];
-  });
+  const available=data.units.filter(u=>u.available);
+  const stock=kind==='release'?data.units.filter(u=>!u.available&&u.id===value):available;
+  const offers=stock.map(old=>{
+    const unit={...old,available:true};
+    if(kind==='price')unit.price=Math.round(old.price*(100-value)/100);
+    if(kind==='deposit')unit.deposit=value;
+    return {old,unit};
+  }).sort((a,b)=>a.unit.price-b.unit.price);
+  const rows=[];
+  for(const buyer of data.buyers){
+    if(!buyer.consent||buyer.reason!==kind)continue;
+    const offer=offers.find(({unit})=>fits(buyer,unit));
+    if(offer&&!available.some(u=>fits(buyer,u)))rows.push({buyer,...offer});
+  }
+  return rows;
 }
 export const money=n=>'AED '+n.toLocaleString('en-US');
 export function draft(project,{buyer:b,unit:u,old},kind){
