@@ -7,11 +7,30 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header><div class="wrap nav"><strong><img src="/dubai/logo.svg" alt="Ringg AI"> Recall</strong><a href="/dubai/">Try Layla ↗</a><button id="data">Data</button><button id="queue">Shortlist · 0</button></div></header>
+<header id="top"><div id="progress"></div><div class="wrap nav"><strong><img src="/dubai/logo.svg" alt="Ringg AI"> Recall</strong><a class="jump" href="#workspace">Buyer demand</a><a href="/dubai/">Try Layla ↗</a><button id="data">Data</button><button id="queue">Shortlist · 0</button></div></header>
 <main class="wrap">
-<section class="hero"><div class="glass" id="source">Dubai · Developer demo</div>
-<h1>Who would buy <em>today?</em></h1>
-<p>See which buyers would reconsider if your offer changed.</p></section>
+<section class="hero">
+<div class="icons" aria-hidden="true">
+<img src="/dubai/whatsapp.svg" alt=""><img src="/dubai/chat.svg" alt=""><img src="/dubai/ringg.svg" alt=""><img src="/dubai/chrome.svg" alt=""><img src="/dubai/phone.svg" alt="">
+</div>
+<h1>Which buyers have a reason to come back?</h1>
+<p>Recall checks past conversations against new prices, payment plans and homes that just became available.</p>
+<div class="action"><span id="source"></span><a href="#workspace">Find matches ↓</a></div>
+<div class="stage">
+<div class="device">
+<div class="notch"></div>
+<div class="contact"><img id="via" src="/dubai/phone.svg" alt=""><div><b id="person"></b><p id="when"></p></div></div>
+<div id="quote" dir="auto"></div>
+<div class="wave" aria-hidden="true"></div>
+</div>
+<div class="property"><div class="browser">● ● ● <span id="project"></span></div>
+<img id="scene" src="/dubai/home.jpg" alt="Dubai property illustration">
+<div class="offer"><b id="unit"></b><p id="terms"></p></div></div>
+<button id="previewBuyer"><span class="signal"></span><span id="change"></span><span>↗</span></button>
+</div>
+<div class="switcher"><button aria-label="Previous example" id="prev">←</button><span id="slide"></span><button aria-label="Next example" id="next">→</button></div>
+</section>
+<section id="workspace"><h2>What would change their mind?</h2><p>Read the original objections. Test a change to see who now qualifies.</p></section>
 <div class="layout">
 <aside class="card">
 <small>01 &nbsp; / &nbsp; Buyer demand</small>
@@ -27,7 +46,13 @@
 <div id="results"></div>
 </section>
 </div>
-<footer>Ringg Recall · Independent concept <span>Simulation only · No messages sent</span></footer>
+<section class="questions"><h2>How Recall works</h2>
+<details><summary>Why did this buyer match?</summary><p>Recall checks the buyer’s budget, down payment limit, bedroom count and view against available homes. A match appears only when the proposed change resolves their recorded objection and no existing unit already fits.</p></details>
+<details><summary>Can I use my own project?</summary><p>Open Data to download the example. Replace the sample records with your project’s units, approved quotes and buyer preferences. Import the JSON file in this tab. Raw recordings need to be structured first.</p></details>
+<details><summary>What happens when I shortlist someone?</summary><p>Review and edit Layla’s draft, then export your shortlist before closing this tab. This simulation never sends a message, changes prices or reserves a home.</p></details>
+</section>
 </main>
+<footer><div class="wrap"><img src="/dubai/logo.svg" alt="Ringg AI"><span>Recall · Independent concept</span><a href="#workspace">Review buyers ↑</a></div>
+<div id="sky" aria-hidden="true"></div></footer>
 <dialog><form method="dialog"><button aria-label="Close">×</button></form><section id="panel"></section></dialog>
 </body></html>

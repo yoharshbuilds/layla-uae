@@ -16,7 +16,7 @@ let data=sample,kind='deposit',values,shortlist=[];
 function init(next){
   data=next;shortlist=[];kind='deposit';
   values={deposit:10,price:10,release:data.units.find(u=>!u.available)?.id};
-  $('#source').textContent=data.project+'  /  '+(data===sample?'Dubai · Sample data':'Imported data');
+  $('#source').textContent=data.project+'  /  '+(data===sample?'Sample':'Imported');
   $('#total').textContent=data.buyers.length+' buyer records · '+data.buyers.filter(b=>!b.consent).length+' excluded from outreach';
   const groups=Object.keys(reasons).map(k=>[k,data.buyers.filter(b=>b.reason===k)]).sort((a,b)=>b[1].length-a[1].length);
   $('#bars').replaceChildren(...groups.map(([k,rows])=>{
@@ -26,7 +26,7 @@ function init(next){
     return bar;
   }));
 
-  updateQueue();render();
+  updateQueue();render();examplesForProject();
 }
 function updateQueue(){$('#queue').textContent='Shortlist · '+shortlist.length;}
 function render(){
@@ -120,4 +120,57 @@ $('#data').onclick=()=>{
   };
   show(el('small','Project data'),el('h2',data.project),el('p','Use a single project with structured buyer preferences, consent, quotes and inventory. Importing replaces this session and clears the shortlist. Data stays in this tab.'),template,file,error,button('Reset to sample',()=>{init(sample);dialog.close();}));
 };
+// Keep the example and the simulator on the same matching rules.
+let examples=[],index=0;
+function examplesForProject(){
+  examples=[];
+  for(const [k,v] of [['deposit',10],['price',10],...data.units.filter(u=>!u.available).map(u=>['release',u.id])]){
+    const row=matches(data,k,v)[0];
+    if(row)examples.push({row,k,v});
+  }
+  $('.stage').hidden=$('.switcher').hidden=!examples.length;
+  $('.action a').onclick=null;
+  if(examples.length)showExample(0);
+}
+function showExample(i){
+  index=(i+examples.length)%examples.length;
+  const {row,k,v}=examples[index],{buyer:b,unit:u,old}=row;
+  $('#person').textContent=b.name;
+  $('#when').textContent=b.channel+' · '+b.date;
+  $('#via').src='/dubai/'+(b.channel==='Call'?'phone':'whatsapp')+'.svg';
+  $('#quote').textContent=b.quote;
+  $('#project').textContent=data.project;
+  $('#scene').src='/dubai/'+({deposit:'home',release:'coast',price:'dubai'})[k]+'.jpg';
+  $('#unit').textContent='Unit '+u.id+' · '+u.beds+' BR · '+u.view+' view';
+  $('#terms').textContent=money(u.price)+' · '+u.deposit+'% down';
+  $('#change').textContent=k==='deposit'?old.deposit+'% → '+v+'% down':k==='price'?v+'% price cut':'Unit '+u.id+' is back';
+  $('#previewBuyer').onclick=()=>review(row,k,v);
+  $('.action a').onclick=()=>{kind=k;values[k]=v;render();};
+  $('#slide').textContent=reasons[k]+'  ·  '+(index+1)+' / '+examples.length;
+  $('#prev').disabled=$('#next').disabled=examples.length<2;
+  if(!reduced.matches)for(const node of [$('#quote'),$('.property'),$('#previewBuyer')])node.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:420,easing:'ease-out'});
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+$('#prev').onclick=()=>showExample(index-1);
+$('#next').onclick=()=>showExample(index+1);
+for(let i=0;i<42;i++){
+  const n=el('span');n.style.height=4+Math.abs(Math.sin(i/3)*Math.cos(i*2))*22+'px';$('.wave').append(n);
+}
+const sky=$('#sky');
+for(let x=0;x<56;x++){
+  const tower=el('div');
+  const height=2+Math.round(3*Math.sin(x*.32)**2+6*Math.exp(-((x-32)**2)/5));
+  for(let y=0;y<12;y++)tower.append(el('span',null,y<height?'lit':''));
+  tower.style.setProperty('--delay',-x*.11+'s');
+  sky.append(tower);
+}
+new IntersectionObserver(([entry])=>sky.classList.toggle('visible',entry.isIntersecting)).observe(sky);
+let pending=false;
+function paint(){
+  pending=false;
+  $('#progress').style.transform='scaleX('+scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)+')';
+  if(!reduced.matches)$('.stage').style.setProperty('--shift',Math.min(22,scrollY*.04)+'px');
+}
+addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(paint);}},{passive:true});
+paint();
 init(sample);

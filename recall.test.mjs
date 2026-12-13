@@ -29,6 +29,17 @@ test('Recall scenario, evidence, shortlist, export and project import on mobile 
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(3500);
   await p.goto('http://127.0.0.1:'+server.address().port+'/');
   await p.waitForSelector('.row');assert.equal(await p.locator('.row').count(),3);
+  await p.click('#next');
+  assert.match(await p.innerText('#change'),/10% price cut/);
+  await p.click('#previewBuyer');
+  assert.match(await p.inputValue('textarea'),/Priya/);
+  await p.keyboard.press('Escape');
+  await p.click('#next');
+  assert.match(await p.innerText('#change'),/3204/);
+  await p.click('#prev');
+  await p.click('#prev');
+  assert.match(await p.innerText('#person'),/Ahmed/);
+  await p.click('.action a');
   await p.locator('.bar').first().click();assert.match(await p.innerText('#panel'),/Twenty is too much/);
   await p.keyboard.press('Escape');
   await p.click('.row');assert.match(await p.inputValue('textarea'),/240,000/);
@@ -46,6 +57,10 @@ test('Recall scenario, evidence, shortlist, export and project import on mobile 
   await p.click('[data-kind=release]');await p.selectOption('#scenario','2701');
   assert.match(await p.innerText('#results'),/Mia Fernandes/);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.locator('summary').first().click();
+  assert.equal(await p.locator('details[open]').count(),1);
+  assert.equal(await p.locator('#sky div').first().evaluate(n=>getComputedStyle(n).animationName),'none');
   await p.click('#data');
   await p.setInputFiles('input[type=file]',{name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{}')});
   await p.waitForSelector('[role=alert]:not(:empty)');
