@@ -77,8 +77,8 @@ h1,#workspace h2,.questions h2{font:500 clamp(36px,4vw,50px)/1.05 "Helvetica Neu
 .action{margin:32px auto 38px;width:fit-content;max-width:100%;padding:6px 6px 6px 18px;gap:20px;border-radius:40px;border:1px solid #e2e5e9;background:white;box-shadow:0 12px 28px -15px #f6631738}
 .action a{background:#090909;color:white;border-radius:35px;padding:11px 21px;white-space:nowrap}
 #source{color:#687180;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stage{margin:auto;position:relative;width:min(640px,100%);height:318px;text-align:left;--shift:0px;isolation:isolate}
-.stage:before{content:'';position:absolute;inset:0 -12%;background:radial-gradient(#d9dce2 1px,transparent 1.6px) 0 0/12px 12px;mask-image:radial-gradient(ellipse,#000,transparent 73%);z-index:-1}
+.stage{margin:auto;position:relative;width:min(640px,100%);height:346px;text-align:left;--shift:0px;isolation:isolate}
+.stage:before{content:'';position:absolute;inset:0 max(-12%,calc(320px - 48vw));background:radial-gradient(#d9dce2 1px,transparent 1.6px) 0 0/12px 12px;mask-image:radial-gradient(ellipse,#000,transparent 73%);z-index:-1}
 .device,.property,#previewBuyer{position:absolute;background:white;border:1px solid #e5e6e8;box-shadow:0 15px 38px -14px #27314235,0 2px 4px #00000005}
 .property{width:65%;right:4%;top:0;overflow:hidden;border-radius:17px;transform:translateY(var(--shift))}
 .browser{font-size:10px;letter-spacing:1px;color:#c5c8cc;padding:8px 14px;display:flex}
@@ -91,8 +91,8 @@ h1,#workspace h2,.questions h2{font:500 clamp(36px,4vw,50px)/1.05 "Helvetica Neu
 .contact img{width:32px}
 .contact p{font-size:11px}
 .contact div,#quote{overflow:hidden;overflow-wrap:anywhere}
-.contact b,#quote{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}
-#quote{font-size:14px;line-height:1.4;background:#f1f3f5;border-radius:15px 15px 15px 3px;padding:11px;margin-top:14px;-webkit-line-clamp:5}
+.contact b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#quote{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;background:#f1f3f5;border-radius:15px 15px 15px 3px;padding:11px;margin-top:14px;-webkit-line-clamp:5}
 .wave{position:absolute;bottom:14px;left:6%;width:88%;border-radius:20px;height:34px;gap:2px;background:#f6f6f8}
 .wave span{width:2px;border-radius:4px;background:#a1a6ae}
 .wave span:nth-child(-n+14){background:#f60}
@@ -100,7 +100,7 @@ h1,#workspace h2,.questions h2{font:500 clamp(36px,4vw,50px)/1.05 "Helvetica Neu
 #previewBuyer:hover{scale:1.04}
 .signal{width:9px;height:9px;border-radius:50%;background:#18b776;box-shadow:0 0 0 4px #18b77619}
 .switcher{gap:17px;margin-top:24px;font-size:14px;color:#656e7e}
-.switcher button{border-radius:50%;border:1px solid #e2e5ea;width:36px;height:36px;background:white;color:#111;font-size:18px}
+.switcher button{border-radius:50%;border:1px solid #e2e5ea;width:44px;height:44px;background:white;color:#111;font-size:18px}
 #slide{min-width:164px}
 #workspace{text-align:center;margin:106px auto 42px}
 #workspace h2,.questions h2{font-size:clamp(32px,3.6vw,44px)}
@@ -127,7 +127,7 @@ footer a:hover{color:#ff6200}
 @keyframes pulse{to{transform:translateY(3.5vw)}}
 @media(max-width:740px){
 .jump{display:none}.hero{padding:32px 0 0}.hero>p,#workspace p{font-size:16px}.nav a{width:auto;order:initial;padding:5px}.nav{padding:0;height:60px}
-.stage:before{inset:0}.stage{height:283px}.device{left:0;width:46%;height:246px;border-radius:24px;padding:8px}.property{right:0;width:63%}.property img{height:125px}
+.stage:before{inset:0}.stage{height:322px}.device{left:0;width:46%;height:274px;border-radius:24px;padding:8px}.property{right:0;width:63%}.property img{height:125px}
 .offer{font-size:13px;padding:9px 4px 12px 18%}.offer p,.contact p{font-size:11px}.contact img{width:23px}.contact{gap:5px;font-size:12px}.notch{margin:0 auto 8px}
 #quote{font-size:12px;padding:8px;margin-top:9px;-webkit-line-clamp:6}
 #previewBuyer{font-size:12px;left:auto;right:3%;padding:10px;gap:7px;max-width:60%;overflow-wrap:anywhere}
@@ -137,3 +137,45 @@ footer a:hover{color:#ff6200}
 @media(max-width:420px){.nav a:not(.jump){font-size:11px}.nav button{padding:8px}.nav strong{font-size:14px}.nav strong img{width:65px}.nav{gap:3px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 #sky:not(.visible) div{animation-play-state:paused}
+:focus-visible{outline:3px solid #b74400;outline-offset:3px}
+dialog{overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}
+dialog form{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 8px;border-bottom:1px solid var(--line)}
+dialog form small{margin-right:8px}
+#panel{padding:4px clamp(18px,2.5vw,32px) 24px;overflow-y:auto;overscroll-behavior:contain}
+#panel textarea{field-sizing:content;height:auto;min-height:145px;max-height:40dvh}
+#panel input::file-selector-button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#f6f6f8;cursor:pointer}
+#panel a{text-decoration:underline;text-underline-offset:3px}
+dialog form button{width:44px;height:44px;background:#f4f5f7;border-radius:50%;margin:0;flex-shrink:0}
+.entry button,.note button,dialog a,dialog button,.nav a,.nav button,.bar,footer a{min-height:44px}
+dialog a,footer a,.nav a{display:inline-flex;align-items:center}
+.row div,.entry button{min-width:0;overflow-wrap:anywhere}
+.entry button:last-child,.avatar,.action a{flex-shrink:0}
+input[type=range]{height:32px}
+input,textarea,select{font-size:16px}
+#previewBuyer{min-height:44px}
+#scenario:focus-visible{outline-offset:1px}
+@media(max-width:740px){
+  .nav .jump{display:none}
+  .contact p{line-height:1.25}
+  .offer{padding-left:21%}
+  .wave{height:30px;bottom:9px}
+  .device{top:25px}
+  .browser span{max-width:59%}
+  .stage{height:328px}
+  .row p{line-height:1.4}
+}
+@media(max-width:365px){
+  .nav strong{font-size:0;gap:0}
+  .nav strong img{width:68px;border:0;padding:0}
+  .nav{height:auto;min-height:60px}
+  .contact img{width:18px}
+  .contact p{font-size:10px}
+  .device{padding:6px}
+  .offer{font-size:12px}
+  .offer p{font-size:10px}
+  .row .avatar{display:none}
+  .row div:first-of-type{flex:1}
+  #tabs button{line-height:1.15}
+}

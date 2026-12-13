@@ -8,8 +8,15 @@ function button(label,action,cls){
 }
 function show(...nodes){
   panel.replaceChildren(...nodes);
+  const form=dialog.querySelector('form');
+  form.querySelector('small')?.remove();
+  form.prepend(panel.querySelector('small'));
+  const title=panel.querySelector('h2');
+  title.id='dialogTitle';
+  dialog.setAttribute('aria-labelledby',title.id);
   if(!dialog.open)dialog.showModal();
-  dialog.scrollTop=0;
+  else dialog.querySelector('button').focus();
+  panel.scrollTop=0;
 }
 const sample=validate(await (await fetch('sample.json')).json());
 let data=sample,kind='deposit',values,shortlist=[];
@@ -49,6 +56,7 @@ function render(){
   input.oninput=()=>{
     const value=values[kind]=kind==='release'?input.value:+input.value;
     output.textContent=value+'%';
+    if(kind!=='release')input.setAttribute('aria-valuetext',value+'%');
     const rows=matches(data,kind,value);
     const insight=$('#insight');
     insight.replaceChildren(el('b','What changes demand?'));
@@ -83,10 +91,15 @@ function review(row,k,v){
   const {buyer:b,unit:u,old}=row;
   const change=k==='deposit'?old.deposit+'% → '+u.deposit+'% down':k==='price'?money(old.price)+' → '+money(u.price):'Reserved → available';
   const text=el('textarea');text.setAttribute('aria-label','Proposed message');
+  text.oninput=()=>text.setCustomValidity('');
   const existing=shortlist.find(s=>s.row.buyer.id===b.id);
   text.value=existing&&existing.k===k&&existing.v===v?existing.message:draft(data.project,row,k);
   const save=button(existing?'Replace shortlisted draft':'Add to shortlist',()=>{
-    if(!text.value.trim())return text.focus();
+    if(!text.value.trim()){
+      text.setCustomValidity('Enter a draft before shortlisting.');
+      text.reportValidity();
+      return;
+    }
     shortlist=shortlist.filter(s=>s.row.buyer.id!==b.id);
     shortlist.push({row,k,v,message:text.value.trim()});updateQueue();dialog.close();
   },'primary');
@@ -146,6 +159,7 @@ function showExample(i){
   $('#change').textContent=k==='deposit'?old.deposit+'% → '+v+'% down':k==='price'?v+'% price cut':'Unit '+u.id+' is back';
   $('#previewBuyer').onclick=()=>review(row,k,v);
   $('.action a').onclick=()=>{kind=k;values[k]=v;render();};
+  $('#previewBuyer').setAttribute('aria-label','Review '+b.name+' · '+$('#change').textContent);
   $('#slide').textContent=reasons[k]+'  ·  '+(index+1)+' / '+examples.length;
   $('#prev').disabled=$('#next').disabled=examples.length<2;
   if(!reduced.matches)for(const node of [$('#quote'),$('.property'),$('#previewBuyer')])node.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:420,easing:'ease-out'});

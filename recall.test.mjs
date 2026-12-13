@@ -29,12 +29,12 @@ test('Recall scenario, evidence, shortlist, export and project import on mobile 
   const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(3500);
   await p.goto('http://127.0.0.1:'+server.address().port+'/');
   await p.waitForSelector('.row');assert.equal(await p.locator('.row').count(),3);
-  await p.click('#next');
+  await p.locator('#next').press('Enter');
   assert.match(await p.innerText('#change'),/10% price cut/);
   await p.click('#previewBuyer');
   assert.match(await p.inputValue('textarea'),/Priya/);
   await p.keyboard.press('Escape');
-  await p.click('#next');
+  await p.locator('#next').press('Enter');
   assert.match(await p.innerText('#change'),/3204/);
   await p.click('#prev');
   await p.click('#prev');
@@ -67,5 +67,69 @@ test('Recall scenario, evidence, shortlist, export and project import on mobile 
   await p.setInputFiles('input[type=file]','recall/sample.json');
   await p.waitForSelector('#source:has-text("Imported")');
   assert.match(await p.innerText('#queue'),/0/);
+  assert.deepEqual(errors,[]);
+});
+test('Recall responsive layout, navigation, evidence, suggestions and draft management',async t=>{
+  const server=makeServer('',fetch,{});
+  server.listen(0,'127.0.0.1');await once(server,'listening');
+  t.after(()=>server.close());
+  const browser=await chromium.launch({channel:'chrome'});
+  t.after(()=>browser.close());
+  const p=await browser.newPage({reducedMotion:'reduce'});
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
+  await p.route('https://**/*',r=>r.abort());
+  await p.goto('http://127.0.0.1:'+server.address().port+'/recall/');
+  for(const width of [320,375,430,768,1024,1440]){
+    await p.setViewportSize({width,height:700});
+    await p.evaluate(()=>document.fonts.ready);
+    for(let i=0;i<4;i++){
+      const fits=await p.evaluate(()=>{
+        const box=s=>document.querySelector(s).getBoundingClientRect();
+        return document.documentElement.scrollWidth<=innerWidth&&box('#queue').bottom<=box('header').bottom&&
+          box('#quote').bottom<=box('.wave').top&&box('.offer').bottom<=box('#previewBuyer').top;
+      });
+      assert.ok(fits,'Layout at '+width+' example '+i);
+      await p.locator('#next').press('Enter');
+    }
+  }
+  await p.click('.jump');
+  for(const bar of await p.locator('.bar').all()){
+    await bar.click();
+    assert.ok(await p.locator('blockquote').count());
+    await p.click('dialog form button');
+  }
+  await p.click('#insight button');
+  assert.equal(await p.locator('.row').count(),4);
+  for(const k of ['deposit','price','release']){
+    await p.click('[data-kind='+k+']');
+    for(const row of await p.locator('.row').all()){
+      const name=await row.locator('b').first().innerText();
+      await row.click();
+      assert.equal(await p.innerText('#dialogTitle'),name);
+      await p.keyboard.press('Escape');
+    }
+  }
+  await p.setViewportSize({width:320,height:568});
+  await p.click('.row');
+  await p.fill('textarea','  ');await p.click('.primary');
+  assert.equal(await p.locator('textarea:invalid').count(),1);
+  await p.fill('textarea','Draft');await p.click('.primary');
+  await p.click('#queue');await p.click('.entry button');
+  assert.equal(await p.inputValue('textarea'),'Draft');
+  await p.keyboard.press('Escape');
+  await p.click('#queue');await p.click('.entry button:last-child');
+  assert.equal(await p.locator('.entry').count(),0);
+  await p.keyboard.press('Escape');
+  for(const summary of await p.locator('summary').all()){
+    await summary.click();assert.equal(await p.locator('details[open]').count(),1);await summary.click();
+  }
+  await p.click('footer a');
+  await p.click('#data');
+  const [file]=await Promise.all([p.waitForEvent('download'),p.click('#panel a')]);
+  assert.equal(file.suggestedFilename(),'recall-sample.json');
+  await p.click('#panel button');assert.equal(await p.locator('dialog[open]').count(),0);
+  await p.click('a[href="/dubai/"]');
+  assert.match(p.url(),/\/dubai\/$/);
+  await p.click('.wordmark');assert.match(p.url(),/\/recall\/$/);
   assert.deepEqual(errors,[]);
 });
