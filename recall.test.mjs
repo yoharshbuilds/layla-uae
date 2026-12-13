@@ -123,7 +123,16 @@ test('Recall responsive layout, navigation, evidence, suggestions and draft mana
   for(const summary of await p.locator('summary').all()){
     await summary.click();assert.equal(await p.locator('details[open]').count(),1);await summary.click();
   }
-  await p.click('footer a');
+  await p.locator('footer').scrollIntoViewIfNeeded();
+  await p.evaluate(()=>document.fonts.ready);
+  assert.equal(await p.locator('.footLinks nav').count(),3);
+  assert.equal(await p.locator('.badges img').evaluateAll(images=>images.filter(i=>i.naturalWidth>0).length),4);
+  assert.equal(await p.locator('#sky div:first-child span').count(),15);
+  assert.ok(await p.locator('#sky .lit').count()>0);
+  await p.click('#cookies');
+  assert.equal(await p.innerText('#dialogTitle'),'Cookie settings');
+  await p.keyboard.press('Escape');
+  await p.click('footer a[href="#workspace"]');
   await p.click('#data');
   const [file]=await Promise.all([p.waitForEvent('download'),p.click('#panel a')]);
   assert.equal(file.suggestedFilename(),'recall-sample.json');

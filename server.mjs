@@ -5,8 +5,8 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 
-const files = new Set(['recall/index.html','recall/app.js','recall/engine.js','recall/style.css','recall/sample.json','style.css','assets/icon.svg','dubai/index.html','dubai/app.js','dubai/lead.js','dubai/sales.js','dubai/studio.js','dubai/samples.js','dubai/dubai.css','dubai/dubai.jpg','dubai/home.jpg',...['phone','ringg','whatsapp','chrome','chat','logo'].map(icon=>'dubai/'+icon+'.svg'),'dubai/coast.jpg','dubai/experience.css','dubai/experience.js']);
-const types = {json:'application/json',js:'text/javascript',html:'text/html',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg'};
+const files = new Set(['recall/inter.woff2',...['gdpr','hipaa','iso27001','soc2'].map(name=>'recall/badges/'+name+'.webp'),'recall/index.html','recall/app.js','recall/engine.js','recall/style.css','recall/sample.json','style.css','assets/icon.svg','dubai/index.html','dubai/app.js','dubai/lead.js','dubai/sales.js','dubai/studio.js','dubai/samples.js','dubai/dubai.css','dubai/dubai.jpg','dubai/home.jpg',...['phone','ringg','whatsapp','chrome','chat','logo'].map(icon=>'dubai/'+icon+'.svg'),'dubai/coast.jpg','dubai/experience.css','dubai/experience.js']);
+const types = {woff2:'font/woff2',webp:'image/webp',json:'application/json',js:'text/javascript',html:'text/html',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg'};
 export function makeServer(key, request=fetch, env=process.env) {
   const calls = new Map();
   const projects=JSON.parse(env.LAYLA_PROJECTS||'{}');

@@ -170,15 +170,49 @@ $('#next').onclick=()=>showExample(index+1);
 for(let i=0;i<42;i++){
   const n=el('span');n.style.height=4+Math.abs(Math.sin(i/3)*Math.cos(i*2))*22+'px';$('.wave').append(n);
 }
-const sky=$('#sky');
-for(let x=0;x<56;x++){
-  const tower=el('div');
-  const height=2+Math.round(3*Math.sin(x*.32)**2+6*Math.exp(-((x-32)**2)/5));
-  for(let y=0;y<12;y++)tower.append(el('span',null,y<height?'lit':''));
-  tower.style.setProperty('--delay',-x*.11+'s');
-  sky.append(tower);
+for(const link of document.querySelectorAll('footer a[href^="https:"]')){
+  link.target='_blank';
+  link.rel='noopener noreferrer';
 }
-new IntersectionObserver(([entry])=>sky.classList.toggle('visible',entry.isIntersecting)).observe(sky);
+$('#cookies').onclick=()=>show(el('small','Independent Recall concept'),el('h2','Cookie settings'),
+  el('p','Recall does not set analytics or advertising cookies. Project data and shortlisted drafts stay in this tab.'),
+  el('p','Ringg AI manages cookie settings separately on its own website.'));
+const sky=$('#sky');
+let columns=[],timer,visible=false;
+function drawWave(){
+  const t=reduced.matches?0:performance.now()/1000;
+  const peak=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
+  columns.forEach((column,i)=>{
+    const x=i/columns.length;
+    const h=Math.round(3.3+1.1*Math.sin(19*x+2*t)+1.2*Math.cos(33*x-1.8*t)
+      +5*peak(x,.19+.06*Math.sin(t),.07)+8*peak(x,.57+.085*Math.sin(1.1*t),.05)
+      +3*peak(x,.9+.05*Math.cos(t),.05)+.7*Math.sin(i*2.7+t*4));
+    if(h===column.height)return;
+    column.height=h;
+    for(let j=0;j<15;j++)column.children[j].classList.toggle('lit',j<h);
+  });
+}
+function resizeWave(){
+  const n=Math.max(1,Math.floor(sky.clientWidth/28));
+  if(n===columns.length)return;
+  columns=Array.from({length:n},(_,i)=>{
+    const column=el('div');
+    for(let j=0;j<15;j++)column.append(el('span',null,((i*17+j*7+i*j*5)%13)<6?'round':''));
+    return column;
+  });
+  sky.replaceChildren(...columns);
+  drawWave();
+}
+function animateWave(){
+  clearInterval(timer);
+  drawWave();
+  if(visible&&!document.hidden&&!reduced.matches)timer=setInterval(drawWave,110);
+}
+new ResizeObserver(resizeWave).observe(sky);
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;animateWave();}).observe(sky);
+document.addEventListener('visibilitychange',animateWave);
+reduced.addEventListener('change',animateWave);
+resizeWave();
 let pending=false;
 function paint(){
   pending=false;
