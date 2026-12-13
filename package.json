@@ -1,1 +1,1 @@
-{"private":true,"scripts":{"start":"node --env-file-if-exists=.env server.mjs","test":"node --test test.mjs sales.test.mjs","benchmark":"node benchmark.mjs"},"engines":{"node":">=24"},"devDependencies":{"playwright-core":"^1.66.0"},"name":"layla-uae"}
+{"private":true,"scripts":{"start":"node --env-file-if-exists=.env server.mjs","test":"node --test test.mjs sales.test.mjs recall.test.mjs","benchmark":"node benchmark.mjs"},"engines":{"node":">=24"},"devDependencies":{"playwright-core":"^1.66.0"},"name":"layla-uae","type":"module"}

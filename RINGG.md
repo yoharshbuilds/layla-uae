@@ -39,3 +39,9 @@ Set WA_TOKEN, WA_PHONE_ID, WA_LANGUAGE and the three WA_*_TEMPLATE names for app
 For first contact use approved templates. Never enable an additional Ringg template send for the same operation. A provider message ID means accepted, not delivered. An unknown result should be reconciled in provider logs before retrying. A duplicate claim is suppressed. See [Ringg WhatsApp tools](https://docs.ringg.ai/documentation/build-agents/customize-agent-behaviour/tools/whatsapp-tools) and [Meta template requests](https://www.postman.com/meta/whatsapp-business-platform/request/o65u5m5/send-message-template-text).
 
 Test with a consenting internal number. Verify the WhatsApp message on the device, change the budget by chat, and check the next spoken response. Check the actual call recording and Arabic pronunciation with a native speaker. Before any customer rollout, configure real lead intake, permission and suppression checks, human routing and calendar availability.
+
+### Language and latency checks
+
+Configure a compatible English and Arabic voice pair in [Ringg voice settings](https://docs.ringg.ai/documentation/build-agents/customize-agent-behaviour/voice-and-language). Check that the account actually offers the pair. When the buyer asks to switch, call update with language set to ar or en. Preserve the current question and all facts. Omit lang on reply to inherit the preference, or pass it for a one-turn override. Test both directions on a call and a simultaneous WhatsApp thread. Check the approved WhatsApp template language separately.
+
+Use [Ringg latency trends](https://docs.ringg.ai/api-reference/monitoring/analytics/get-latency-trend) to compare p50 and p95 by version and channel. Also check recordings from the last buyer syllable to the first audible reply, including interruptions. Compare ordinary turns, tool calls and language changes separately. The local benchmark measures guided UI replies only.

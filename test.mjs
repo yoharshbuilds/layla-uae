@@ -104,6 +104,11 @@ test('authenticated Ringg tool syncs an active conversation and dispatches templ
   await send({action:'update',budget:'2500000',channel:'wa'});
   const context=await send({action:'read'});
   assert.equal(context.profile.budget,'2500000');
+  await send({action:'update',language:'Arabic'});
+  const arabic=await send({action:'reply',channel:'wa',text:'كم السعر؟'});
+  assert.equal(arabic.provider,'fallback');
+  assert.match(arabic.text,/مستشار/);
+  assert.match((await send({action:'reply',lang:'en',text:'Price?'})).text,/advisor/);
   await send({...request,kind:'details'});
   const booking=await send({action:'book',requested:true,at:context.slots[0],confirmed:true});
   assert.equal(booking.notification,'accepted');

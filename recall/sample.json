@@ -1,0 +1,195 @@
+{
+  "project": "Marina Cove",
+  "units": [
+    {
+      "id": "1802",
+      "beds": 2,
+      "view": "Sea",
+      "price": 2400000,
+      "deposit": 20,
+      "available": true
+    },
+    {
+      "id": "1508",
+      "beds": 2,
+      "view": "Marina",
+      "price": 2200000,
+      "deposit": 20,
+      "available": true
+    },
+    {
+      "id": "3204",
+      "beds": 2,
+      "view": "Palm",
+      "price": 2500000,
+      "deposit": 20,
+      "available": false
+    },
+    {
+      "id": "2701",
+      "beds": 3,
+      "view": "Sea",
+      "price": 3000000,
+      "deposit": 20,
+      "available": false
+    }
+  ],
+  "buyers": [
+    {
+      "id": "B1",
+      "name": "Ahmed Khalid",
+      "channel": "Call",
+      "date": "24 Nov 2026",
+      "quote": "I can do 10% upfront on a two-bed with a sea view. Twenty is too much.",
+      "beds": 2,
+      "view": "Sea",
+      "budget": 2500000,
+      "maxDeposit": 10,
+      "reason": "deposit",
+      "consent": true
+    },
+    {
+      "id": "B2",
+      "name": "Sara Malik",
+      "channel": "WhatsApp",
+      "date": "23 Nov 2026",
+      "quote": "I could manage ten percent. Can you let me know if the plan changes?",
+      "beds": 2,
+      "view": "Any",
+      "budget": 2250000,
+      "maxDeposit": 10,
+      "reason": "deposit",
+      "consent": true
+    },
+    {
+      "id": "B3",
+      "name": "Leila Hassan",
+      "channel": "Call",
+      "date": "22 Nov 2026",
+      "quote": "We love the marina view. We could stretch to 15% now.",
+      "beds": 2,
+      "view": "Marina",
+      "budget": 2400000,
+      "maxDeposit": 15,
+      "reason": "deposit",
+      "consent": true
+    },
+    {
+      "id": "B4",
+      "name": "Noah Chen",
+      "channel": "WhatsApp",
+      "date": "21 Nov 2026",
+      "quote": "Five percent now is my limit. I can wait.",
+      "beds": 2,
+      "view": "Any",
+      "budget": 2450000,
+      "maxDeposit": 5,
+      "reason": "deposit",
+      "consent": true
+    },
+    {
+      "id": "B5",
+      "name": "Maryam Ali",
+      "channel": "Call",
+      "date": "20 Nov 2026",
+      "quote": "We could put down ten percent, but please stop contacting us.",
+      "beds": 2,
+      "view": "Sea",
+      "budget": 2500000,
+      "maxDeposit": 10,
+      "reason": "deposit",
+      "consent": false
+    },
+    {
+      "id": "B6",
+      "name": "Priya Rao",
+      "channel": "WhatsApp",
+      "date": "19 Nov 2026",
+      "quote": "For a sea view we can go up to AED 2.25 million, all in on the unit.",
+      "beds": 2,
+      "view": "Sea",
+      "budget": 2250000,
+      "maxDeposit": 20,
+      "reason": "price",
+      "consent": true
+    },
+    {
+      "id": "B7",
+      "name": "Omar Nasser",
+      "channel": "Call",
+      "date": "18 Nov 2026",
+      "quote": "Two million is my ceiling. I’m flexible on the view.",
+      "beds": 2,
+      "view": "Any",
+      "budget": 2000000,
+      "maxDeposit": 25,
+      "reason": "price",
+      "consent": true
+    },
+    {
+      "id": "B8",
+      "name": "Daniel Park",
+      "channel": "WhatsApp",
+      "date": "17 Nov 2026",
+      "quote": "I’d reconsider a sea view at 2.1 million.",
+      "beds": 2,
+      "view": "Sea",
+      "budget": 2100000,
+      "maxDeposit": 20,
+      "reason": "price",
+      "consent": true
+    },
+    {
+      "id": "B9",
+      "name": "Ines Silva",
+      "channel": "Call",
+      "date": "16 Nov 2026",
+      "quote": "My maximum is AED 1.8 million.",
+      "beds": 2,
+      "view": "Any",
+      "budget": 1800000,
+      "maxDeposit": 20,
+      "reason": "price",
+      "consent": true
+    },
+    {
+      "id": "B10",
+      "name": "Yara Mansour",
+      "channel": "WhatsApp",
+      "date": "15 Nov 2026",
+      "quote": "Please let me know if a two-bedroom overlooking the Palm comes back.",
+      "beds": 2,
+      "view": "Palm",
+      "budget": 2600000,
+      "maxDeposit": 20,
+      "reason": "release",
+      "consent": true
+    },
+    {
+      "id": "B11",
+      "name": "Karim Aziz",
+      "channel": "Call",
+      "date": "14 Nov 2026",
+      "quote": "Only a Palm view, up to two and a half million.",
+      "beds": 2,
+      "view": "Palm",
+      "budget": 2500000,
+      "maxDeposit": 25,
+      "reason": "release",
+      "consent": true
+    },
+    {
+      "id": "B12",
+      "name": "Mia Fernandes",
+      "channel": "WhatsApp",
+      "date": "13 Nov 2026",
+      "quote": "We need three bedrooms with a sea view. Call if one opens up.",
+      "beds": 3,
+      "view": "Sea",
+      "budget": 3100000,
+      "maxDeposit": 20,
+      "reason": "release",
+      "consent": true
+    }
+  ]
+}

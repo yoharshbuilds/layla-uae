@@ -522,7 +522,7 @@ function renderPayload() {
 async function agentTurn(r,medium=channel) {
   const active = call, turn = ++call.turn;
   // Keep action acknowledgements and calendar results deterministic.
-  if ($('#useAI').checked && r.next && !active.busy && turn>1 && !['slot','confirmCancel','followup'].includes(r.next)
+  if (!r.guided && $('#useAI').checked && r.next && !active.busy && turn>1 && !['slot','confirmCancel','followup'].includes(r.next)
       && !/brochure|WhatsApp|بروشور|واتساب/i.test(r.say)) {
     const original=r.say;
     active.writing=true;
@@ -566,6 +566,9 @@ function userSays(text) {
   stopListening();
   stopAudio();
   bubble('user', t);
+  const request=t.toLowerCase().replace(/[.!?؟،,]/g,'').trim();
+  if(/^(?:(?:please |can we |can you )*(?:switch to |speak |talk in |continue in |reply in |in )?arabic(?: please)?|(?:تكلم |نتكلم |خلينا |تحدث )?(?:بال|ال)?عربي[ةه]?|عربي)$/.test(request))return changeLanguage('ar');
+  if(/^(?:(?:please |can we |can you )*(?:switch to |speak |talk in |continue in |reply in |in )?english(?: please)?|(?:تكلم |نتكلم |خلينا |تحدث )?(?:بال|ال)?[إا]ن[جق]ليزي[ةه]?)$/.test(request))return changeLanguage('en');
   if (/whatsapp only|only (?:on )?whatsapp|just (?:text|whatsapp|message) me|واتساب فقط|بس واتساب/i.test(t) && !/unsubscribe|stop all|do not contact/i.test(t)){
     call.p.contact.preferred_channel='wa';
     crm('suppress_voice_calls');
@@ -599,7 +602,7 @@ function startCall() {
   $('#startBtn').disabled = true; $('#endBtn').disabled = false;
   ['#replyInput', '#sendBtn'].forEach(s => $(s).disabled = false);
   $('#micBtn').disabled = !SR;
-  ['#scenario', '#lang', '#leadSrc'].forEach(s => $(s).disabled = true);
+  ['#scenario', '#leadSrc'].forEach(s => $(s).disabled = true);
   startClock();
   beginGreeting(scenario);
 }
@@ -633,7 +636,7 @@ function endCall(natural) {
   $('#startBtn').disabled = false; $('#startBtn').textContent = 'Call again';
   $('#endBtn').disabled = true;
   ['#replyInput', '#sendBtn', '#micBtn'].forEach(s => $(s).disabled = true);
-  ['#scenario', '#lang', '#leadSrc'].forEach(s => $(s).disabled = false);
+  ['#scenario', '#leadSrc'].forEach(s => $(s).disabled = false);
   $('#leadSrc').disabled = $('#scenario').value !== 'lead';
   if (!natural) { stopAudio(); renderChips([]); }
   refreshChannel();
@@ -675,5 +678,27 @@ $('#startBtn').addEventListener('click', startCall);
 $('#endBtn').addEventListener('click', () => endCall(false));
 $('#micBtn').addEventListener('click', () => { if (call) call.listenNext = true; stopAudio(); listen(); });
 $('#replyForm').addEventListener('submit', e => { e.preventDefault(); const v = $('#replyInput').value; $('#replyInput').value = ''; userSays(v); });
-['#scenario', '#lang', '#leadSrc'].forEach(s => $(s).addEventListener('change', resetCall));
-$('#lang').addEventListener('change', () => { $('#replyInput').placeholder = $('#lang').value === 'ar' ? 'اكتب ردك…' : 'Type a reply…'; });
+['#scenario', '#leadSrc'].forEach(s => $(s).addEventListener('change', resetCall));
+function changeLanguage(lang){
+  const selector=$('#lang');
+  if(call?.busy){selector.value=call.lang;return;}
+  selector.value=lang;
+  $('#replyInput').placeholder=lang==='ar'?'اكتب ردك…':'Type a reply…';
+  if(!call?.state)return;
+  const previous=call.lang;
+  call.turn++;call.writing=false;replyRequest?.abort();
+  stopAudio();stopListening();
+  call.lang=lang;
+  call.p.contact.language=L('english','arabic');
+  renderModel(previous);
+  const state=call.state;
+  let r=reask(state);
+  if(state==='time')r=nextQuestion();
+  if(state==='slot')r={say:L('Which time works for you?','أي موعد يناسبك؟'),chips:call.slots.slice(0,4).map(slotLabel)};
+  if(state==='confirmCancel')r={say:L('Cancel your viewing?','هل تريد إلغاء الزيارة؟'),chips:[L('Yes','نعم'),L('No','لا')]};
+  if(state==='visit')r={say:L('Gallery visit or video call?','زيارة المعرض أو مكالمة فيديو؟'),chips:[L('Visit the gallery','زيارة المعرض'),L('Video call','مكالمة فيديو')]};
+  if(state==='callback')r={say:L('When should we call you?','متى يناسبك الاتصال؟'),chips:[]};
+  if(!r)r={say:L('How can I help?','كيف أقدر أساعدك؟'),chips:state==='followup'?followups():[]};
+  return agentTurn({...r,next:state,guided:true});
+}
+$('#lang').addEventListener('change',()=>changeLanguage($('#lang').value));

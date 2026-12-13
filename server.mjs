@@ -5,8 +5,8 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 
-const files = new Set(['style.css','assets/icon.svg','dubai/index.html','dubai/app.js','dubai/lead.js','dubai/sales.js','dubai/studio.js','dubai/samples.js','dubai/dubai.css','dubai/dubai.jpg','dubai/home.jpg',...['phone','ringg','whatsapp','chrome','chat','logo'].map(icon=>'dubai/'+icon+'.svg'),'dubai/coast.jpg','dubai/experience.css','dubai/experience.js']);
-const types = {js:'text/javascript',html:'text/html',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg'};
+const files = new Set(['recall/index.html','recall/app.js','recall/engine.js','recall/style.css','recall/sample.json','style.css','assets/icon.svg','dubai/index.html','dubai/app.js','dubai/lead.js','dubai/sales.js','dubai/studio.js','dubai/samples.js','dubai/dubai.css','dubai/dubai.jpg','dubai/home.jpg',...['phone','ringg','whatsapp','chrome','chat','logo'].map(icon=>'dubai/'+icon+'.svg'),'dubai/coast.jpg','dubai/experience.css','dubai/experience.js']);
+const types = {json:'application/json',js:'text/javascript',html:'text/html',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg'};
 export function makeServer(key, request=fetch, env=process.env) {
   const calls = new Map();
   const projects=JSON.parse(env.LAYLA_PROJECTS||'{}');
@@ -32,8 +32,8 @@ export function makeServer(key, request=fetch, env=process.env) {
     if (!['localhost','127.0.0.1'].some(h=>host===h+':'+req.socket.localPort)) return send(403,{error:'Local access only'});
     const path = req.url.split('?')[0];
     if (req.method==='GET') {
-      const name = path==='/'?'dubai/index.html':path==='/dubai/'||path==='/dubai'?'dubai/index.html':path.slice(1);
-      if (path==='/'||path==='/dubai') {res.writeHead(302,{Location:'/dubai/'});return res.end();}
+      const name = path==='/recall/'?'recall/index.html':path==='/'?'dubai/index.html':path==='/dubai/'||path==='/dubai'?'dubai/index.html':path.slice(1);
+      if (path==='/'||path==='/dubai'||path==='/recall') {res.writeHead(302,{Location:path==='/dubai'?'/dubai/':'/recall/'});return res.end();}
       if (!files.has(name)) return send(404,{error:'Missing file'});
       try {
         const content = await readFile(new URL(name,import.meta.url));
@@ -58,8 +58,9 @@ export function makeServer(key, request=fetch, env=process.env) {
           const context=brain.run({...b,action:'read'});
           if(context.error||context.stopped||typeof b.text!=='string'||!b.text.trim())return send(409,{error:'No active conversation'});
           const {profile,listing,history,appointment,slots,project}=context;
-          const reply=await compose({profile,listing,project,appointment,slots,history:history.slice(-16).map(({channel,note,patch,action,status,kind})=>({channel,patch,action,status,kind,note:action==='receipt'?'':note})),channel:b.channel,lang:b.lang,text:b.text},env,request,deadline(b.channel==='voice'?1800:4000)).catch(()=>({
-            provider:'fallback',text:b.lang==='ar'?'ما أقدر أتأكد الآن. تحب أطلب مساعدة مستشار؟':'I can’t verify that right now. Would you like an advisor to check?'
+          const lang=/^(ar(?:-.*)?|arabic)$/i.test(b.lang||profile.language)?'ar':'en';
+          const reply=await compose({profile,listing,project,appointment,slots,history:history.slice(-16).map(({channel,note,patch,action,status,kind})=>({channel,patch,action,status,kind,note:action==='receipt'?'':note})),channel:b.channel,lang,text:b.text},env,request,deadline(b.channel==='voice'?1800:4000)).catch(()=>({
+            provider:'fallback',text:lang==='ar'?'ما أقدر أتأكد الآن. تحب أطلب مساعدة مستشار؟':'I can’t verify that right now. Would you like an advisor to check?'
           }));
           return send(200,reply);
         }
@@ -123,5 +124,5 @@ export function makeServer(key, request=fetch, env=process.env) {
 }
 if (process.argv[1]===fileURLToPath(import.meta.url)) {
   const port=Number(process.env.PORT||8787);
-  makeServer(process.env.RINGG_API_KEY,fetch,{...process.env,LAYLA_DB:'.layla/context.sqlite'}).listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'/dubai/'));
+  makeServer(process.env.RINGG_API_KEY,fetch,{...process.env,LAYLA_DB:'.layla/context.sqlite'}).listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'/recall/'));
 }

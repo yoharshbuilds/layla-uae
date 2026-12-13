@@ -21,6 +21,7 @@ function restorePractice(){
   channel=saved.channel;
 
   $('#lang').value=call.lang;
+  $('#replyInput').placeholder=call.lang==='ar'?'اكتب ردك…':'Type a reply…';
   $('#buyer').value=call.name;
   $('#leadSrc').value=call.p.contact.source;
   $('#transcript').replaceChildren();
@@ -32,7 +33,7 @@ function restorePractice(){
   channel=saved.channel;
   restoring=false;
   if(call.state){
-    for(const id of ['buyer','startBtn','lang','leadSrc'])$('#'+id).disabled=true;
+    for(const id of ['buyer','startBtn','leadSrc'])$('#'+id).disabled=true;
     for(const id of ['endBtn','sendBtn','replyInput'])$('#'+id).disabled=false;
     $('#micBtn').disabled=!SR;
     startClock();

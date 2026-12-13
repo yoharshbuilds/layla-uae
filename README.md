@@ -1,4 +1,17 @@
-# Layla for UAE real estate developers
+# Ringg Recall and Layla for UAE real estate developers
+
+Run `npm ci` and `npm start` on Node 24. Open http://127.0.0.1:8787/recall/ for the developer workspace.
+
+## Recall walkthrough
+
+1. Inspect the down payment bar to read the original buyer quotes. A 10% down payment opens up three matches in the fictional sample. Review Ahmed, edit the draft and shortlist it.
+2. Test a 10% price cut. Two buyers who previously missed the asking price now qualify.
+3. Simulate a cancellation on 3204. Two buyers match the Palm view. Switch to 2701 for a three-bedroom sea view. Shortlisting a second offer for the same buyer replaces their first draft.
+4. Export the shortlist as JSON before reloading. No campaign is launched. Proposed terms are hypothetical and no stock is held.
+
+Use Data to download the sample or load one project's structured JSON locally. Use one record per buyer with a verified quote, constraints, consent flag and primary reason (deposit, price or release). View must match the unit exactly or be Any. Prices are whole AED and down payments are percentages. Counts exclude existing fits and require an exact bedroom count. Suggestions compare eligible counts under alternative terms. They do not predict conversion. No automatic transcript extraction, live inventory feed or outreach is connected to Recall.
+
+## Layla
 
 Layla keeps a buyer’s enquiry, brochure requests and viewing preferences together across phone, web chat and WhatsApp. This independent prototype includes a working practice flow and configurable provider adapters. It does not include live service credentials.
 

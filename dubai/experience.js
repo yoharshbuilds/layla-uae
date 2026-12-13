@@ -106,13 +106,13 @@ function initExperience(){
   $('#connectWeb').onclick=launchWeb;
   ['scenario','lang','leadSrc'].forEach(id=>$('#'+id).addEventListener('change',refreshChannel));
 }
-function renderModel(){
+function renderModel(previous){
   const model=config.models?.[$('#lang').value]?.reply;
   $('#aiOption').hidden=!model;
   $('#modelName').textContent=(model==='gemini'?'Gemini':'Sarvam')+' replies';
-  $('#useAI').checked=false;
+  if(!model || config.models?.[previous]?.reply!==model)$('#useAI').checked=false;
 }
-$('#lang').addEventListener('change',renderModel);
+$('#lang').addEventListener('change',()=>{if(!call?.state)renderModel();});
 
 // A self-contained example. Never write walkthrough events to a buyer's record.
 const walkthrough=[

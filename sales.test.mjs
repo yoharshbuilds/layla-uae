@@ -171,3 +171,21 @@ test('interrupted model turn cannot replace the latest cross-channel reply',asyn
   assert.doesNotMatch(await page.innerText('#transcript'),/Stale text/);
   assert.equal((await payload()).qualification.purpose,'investment');
 });
+test('language changes preserve the current question and buyer across channels and reload',async()=>{
+  await start();
+  await say('Yes, for investment, two bedrooms');
+  const before=await payload();
+  assert.equal(before.qualification.purpose,'investment');
+  await say('Switch to Arabic please',true);
+  assert.equal((await payload()).contact.language,'arabic');
+  assert.match(await page.evaluate(()=>call.prompt),/الميزانية/);
+  await page.reload();
+  await page.uncheck('#voiceOn');
+  await page.selectOption('#lang','en');
+  assert.match(await page.evaluate(()=>call.prompt),/budget/);
+  await say('تكلم عربي');
+  assert.equal(await page.inputValue('#lang'),'ar');
+  await say('English please');
+  assert.deepEqual((await payload()).qualification,before.qualification);
+  assert.equal((await payload()).contact.language,'english');
+});
