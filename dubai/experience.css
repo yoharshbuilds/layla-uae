@@ -106,7 +106,7 @@ h2 em{color:#8b6045}
 #roi .big.neg{color:var(--warn)}
 @media(max-width:850px){.top nav{display:none}.journey{grid-template-columns:1fr;gap:36px}.portrait{height:500px}.portrait .depth{object-position:50% 56%}.vista{align-items:end;justify-content:start;padding-bottom:66px}.viewLabel{left:6%;bottom:5%}}
 @media(max-width:650px){
-.wrap{padding-inline:5vw}.top{padding-block:18px}.wordmark img{width:78px;height:auto}.wordmark{gap:8px}.wordmark small{font-size:10px;padding-left:7px}.outline{font-size:12px;padding:10px 14px}
+.wrap{padding-inline:5vw}.top{padding-block:18px}.wordmark b{font-size:16px}.wordmark{gap:8px}.wordmark small{font-size:10px;padding-left:7px}.outline{font-size:12px;padding:10px 14px}
 .opening{padding:38px 18px 16px}.opening h1{max-width:390px;margin:auto}.opening p br{display:none}.opening p{max-width:370px}
 .actions select{font-size:14px;margin:0 10px}.pill{font-size:13px;padding:13px 15px}.cluster{margin-bottom:18px}
 .vista{height:480px;border-radius:22px}.previewCard{padding:16px 16px 2px;width:100%;border-radius:18px}
@@ -309,8 +309,8 @@ body{background:#fcfcfb}
 .endBase a:hover{text-decoration:underline}
 #pauseWave{width:38px;height:38px;background:#ffffff14;border:1px solid #ffffff70;border-radius:50%;color:white;cursor:pointer}
 .endMark{position:relative;width:min(69%,680px);margin:clamp(26px,4vw,70px) auto 6px}
-.endMark img{width:100%;display:block;filter:brightness(0) invert(1);opacity:.88}
-.endMark:after{content:'';position:absolute;inset:0;mask:url(logo.svg) center/contain no-repeat;-webkit-mask:url(logo.svg) center/contain no-repeat;background:linear-gradient(105deg,transparent 37%,#fff 50%,transparent 63%) 160% 0/300% 100%;animation:sheen 8s ease-in-out infinite}
+.endMark{font:600 clamp(72px,15vw,200px)/1 Inter,system-ui,sans-serif;letter-spacing:-.05em;color:#fff;opacity:.88;text-align:center}
+.endMark:after{display:none}
 .soundRibbon{height:clamp(62px,7vw,100px);width:min(82%,845px);margin:auto auto 12px;display:flex;align-items:center;justify-content:space-between}
 .soundRibbon i{height:var(--height);width:clamp(1px,.21vw,3px);border-radius:6px;background:#fffc;animation:wave 3s ease-in-out infinite}
 .ringgEnd.paused .soundRibbon i,.ringgEnd.paused .endMark:after{animation-play-state:paused}
@@ -337,3 +337,5 @@ body{background:#fcfcfb}
   .endBase{font-size:12px}.endBase small{font-size:11px}
 }
 .startLinks{margin-bottom:24px}
+
+.wordmark b{font-size:19px;letter-spacing:-.5px}

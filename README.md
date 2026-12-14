@@ -29,7 +29,9 @@ Dubai skyline [photo on Unsplash](https://images.unsplash.com/photo-151245397979
 
 Additional Unsplash photography: [Jumeirah coast](https://images.unsplash.com/photo-1518684079-3c830dcef090) and [illustrative interior](https://images.unsplash.com/photo-1600607687920-4e2a09cf159d).
 
-The UAE demo uses the [Ringg AI homepage](https://www.ringg.ai/) as its UI reference. The logo and five channel icons are sourced from Ringg's public assets at https://assets.ringg.ai/images/logo/logo.svg and https://assets.ringg.ai/images/icons/hero/ . This is an independent pitch prototype.
+The UAE demo uses the [Ringg AI homepage](https://www.ringg.ai/) as a UI reference. The channel icons come from Ringg's public assets at https://assets.ringg.ai/images/icons/hero/ .
+
+**Independent concept. Not made by, affiliated with or endorsed by Ringg AI.** Ringg's logo, trust badges and company details are deliberately not included. All buyers, projects and prices are fictional.
 
 ## Latency and quality checks
 

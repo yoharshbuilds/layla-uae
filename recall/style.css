@@ -229,3 +229,6 @@ footer svg{display:block;width:24px;height:24px;stroke:currentColor;stroke-width
 }
 @media(max-width:639px){.footLinks{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){#sky span{transition:none}}
+
+.footMark{font-size:32px;font-weight:600;letter-spacing:-1px;color:#fff}
+.footNote{color:#8a8a8a;font-size:13px}

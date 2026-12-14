@@ -179,9 +179,6 @@ for(const link of document.querySelectorAll('footer a[href^="https:"]')){
   link.target='_blank';
   link.rel='noopener noreferrer';
 }
-$('#cookies').onclick=()=>show(el('small','Independent Recall concept'),el('h2','Cookie settings'),
-  el('p','Recall does not set analytics or advertising cookies. Project data and shortlisted drafts stay in this tab.'),
-  el('p','Ringg AI manages cookie settings separately on its own website.'));
 const sky=$('#sky');
 let columns=[],timer,visible=false;
 function drawWave(){

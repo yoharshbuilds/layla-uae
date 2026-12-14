@@ -141,12 +141,10 @@ test('Recall responsive layout, navigation, evidence, suggestions and draft mana
   await p.locator('footer').scrollIntoViewIfNeeded();
   await p.evaluate(()=>document.fonts.ready);
   assert.equal(await p.locator('.footLinks nav').count(),3);
-  assert.equal(await p.locator('.badges img').evaluateAll(images=>images.filter(i=>i.naturalWidth>0).length),4);
+  assert.equal(await p.locator('footer img').count(),0);
+  assert.match(await p.innerText('footer'),/Not made by, affiliated with or endorsed by Ringg AI/);
   assert.equal(await p.locator('#sky div:first-child span').count(),15);
   assert.ok(await p.locator('#sky .lit').count()>0);
-  await p.click('#cookies');
-  assert.equal(await p.innerText('#dialogTitle'),'Cookie settings');
-  await p.keyboard.press('Escape');
   await p.click('footer a[href="#workspace"]');
   await p.click('#data');
   const [file]=await Promise.all([p.waitForEvent('download'),p.click('#panel a')]);
