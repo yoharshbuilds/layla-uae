@@ -1,5 +1,7 @@
 # Ringg Recall and Layla for UAE real estate developers
 
+**Live demo:** https://recall-concept.civil-thesis.workers.dev (Recall, static, sample data). Redeploy with `scripts/deploy-cloudflare.sh`.
+
 Run `npm ci` and `npm start` on Node 24. Open http://127.0.0.1:8787/recall/ for the developer workspace.
 
 ## Recall walkthrough
